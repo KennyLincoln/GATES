@@ -71,7 +71,7 @@ Si no tienes clave, deja `GEMINI_API_KEY=` vacío y salta a la sección **Probar
 python src/indexar_corpus.py
 ```
 
-Con los 5 documentos del repositorio tarda menos de un minuto. Si además agregaste los reportes PDF (opcionales, ver más abajo) son unos 415 fragmentos y puede tardar varios minutos. Si Gemini responde `429` (límite de solicitudes de la capa gratuita), el script reintenta solo con espera creciente. Si aun así se detiene, espera un minuto y vuelve a correr el mismo comando.
+El corpus del repositorio trae 5 documentos `.md` y los 3 reportes anuales en PDF: son unos 415 fragmentos. Para no superar el límite de la capa gratuita de Gemini, se indexan en lotes de 50 con una pausa de 65 segundos entre lotes, así que la primera vez tarda **unos 9 minutos** (verás `Lote 1 indexado (50/415)`, etc.). Las siguientes veces es casi inmediato, porque solo se indexa lo que cambió. Si Gemini responde `429`, el script reintenta solo con espera creciente; si aun así se detiene, vuelve a correr el mismo comando.
 
 4. **Revisar el entorno** (paquetes, clave sin mostrarla e índice):
 
@@ -131,7 +131,7 @@ python src/indexar_corpus.py --desde-cero   # reconstruye el índice completo
 
 Guarda archivos `.md`, `.txt` o `.pdf` en `data/waterislife_corpus/` y vuelve a correr `python src/indexar_corpus.py`: solo se indexa lo nuevo. En los `.md` y `.txt`, agrega una línea `Fuente: https://...` con la página oficial, para que la respuesta pueda citar su url.
 
-**Reportes en PDF.** Los reportes anuales 2023, 2024 y 2025 se descargan desde https://waterislife.org/impact/#impact-report, y los Form 990 públicos de 2023 y 2024 desde https://waterislife.org/financials/. Guárdalos en `data/waterislife_corpus/` con estos nombres: `2023-impact-report.pdf`, `WATERisLIFE-Annual-Report-2024.pdf`, `WATERisLIFE-Annual-Report-2025.pdf`, `WATERisLIFE-Global-2023-990.pdf` y `WATERisLIFE-Global-2024-990.pdf`. Su título, url, idioma y año vienen de `data/waterislife_corpus/metadatos_extra.json`. Los PDF no se suben a GitHub (están en `.gitignore`) porque pesan mucho y son públicos. Usa solo versiones públicas: la copia que entrega el contador de un Form 990 puede traer datos confidenciales de donantes.
+**Reportes en PDF.** El repositorio incluye los 3 reportes anuales públicos de WATERisLIFE (`2023-impact-report.pdf`, `WATERisLIFE-Annual-Report-2024.pdf` y `WATERisLIFE-Annual-Report-2025.pdf`), descargados de https://waterislife.org/impact/#impact-report. Su título, url, idioma y año vienen de `data/waterislife_corpus/metadatos_extra.json`. El `.gitignore` bloquea cualquier otro PDF de esa carpeta. Los Form 990 públicos de 2023 y 2024 se pueden descargar desde https://waterislife.org/financials/ y guardar como `WATERisLIFE-Global-2023-990.pdf` y `WATERisLIFE-Global-2024-990.pdf` para indexarlos en tu copia local, pero no se suben. Usa solo versiones públicas: la copia que entrega el contador de un Form 990 puede traer datos confidenciales de donantes.
 
 ## Seguridad
 

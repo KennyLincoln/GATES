@@ -21,5 +21,9 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Reportes PDF de WATERisLIFE: pesan mucho; se descargan del sitio oficial (ver README)
+# PDF del corpus: se bloquean todos por defecto (un Form 990 del contador puede traer datos de donantes).
 data/waterislife_corpus/*.pdf
+# Excepción: solo los 3 reportes anuales públicos de https://waterislife.org/impact/#impact-report
+!data/waterislife_corpus/2023-impact-report.pdf
+!data/waterislife_corpus/WATERisLIFE-Annual-Report-2024.pdf
+!data/waterislife_corpus/WATERisLIFE-Annual-Report-2025.pdf

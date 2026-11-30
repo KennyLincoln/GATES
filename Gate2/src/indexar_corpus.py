@@ -287,13 +287,16 @@ def huella_chunk(chunk: Document) -> str:
 
 
 def actualizar_indice(chunks: list[Document], ids: list[str], embeddings: Embeddings,
-                      carpeta: Path = CARPETA_VECTORSTORE) -> dict:
+                      carpeta: Path = CARPETA_VECTORSTORE,
+                      pausa_entre_lotes: float = 65) -> dict:
     """Actualización incremental (Bloque 25): reutiliza el índice y solo toca lo que cambió.
 
     - id nuevo -> se agrega (se calcula su embedding).
     - id existente con otra huella -> se reemplaza.
     - id que ya no existe en el corpus -> se borra.
     - id con la misma huella -> no se toca (no gasta API).
+    Se indexa en lotes de 50 con `pausa_entre_lotes` segundos entre lotes para no superar
+    el límite de la capa gratuita de Gemini. Con embeddings simulados se usa 0 (no hay API).
     Devuelve el estado: indice_creado, indice_actualizado o indice_reutilizado.
     """
     store = Chroma(persist_directory=str(carpeta), embedding_function=embeddings)
@@ -324,8 +327,8 @@ def actualizar_indice(chunks: list[Document], ids: list[str], embeddings: Embedd
             ids_lote = ids_por_agregar[i:i + LOTE]
             con_reintento(lambda: store.add_documents(docs_lote, ids=ids_lote))
             print(f"Lote {i // LOTE + 1} indexado ({i + len(docs_lote)}/{len(por_agregar)})")
-            if i + LOTE < len(por_agregar):
-                time.sleep(65)
+            if i + LOTE < len(por_agregar) and pausa_entre_lotes > 0:
+                time.sleep(pausa_entre_lotes)
 
     if not previas:
         estado = "indice_creado"

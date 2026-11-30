@@ -47,7 +47,8 @@ def preparar_componentes(simulado: bool, carpeta: Path | None = None) -> tuple:
 
     iniciar_traza()
     chunks = ic.dividir_en_chunks(ic.cargar_documentos())
-    resumen = ic.actualizar_indice(chunks, ic.generar_ids(chunks), embeddings, carpeta)
+    resumen = ic.actualizar_indice(chunks, ic.generar_ids(chunks), embeddings, carpeta,
+                                   pausa_entre_lotes=0 if simulado else 65)
     log_evento("INFO", resumen["estado"], modo="simulado" if simulado else "real",
                carpeta=Path(carpeta).name, **{k: v for k, v in resumen.items() if k != "estado"})
     return cargar_vectorstore(embeddings, carpeta), modelo, resumen
