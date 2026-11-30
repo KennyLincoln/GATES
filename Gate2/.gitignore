@@ -1,0 +1,25 @@
+# Entorno virtual
+venv/
+.venv/
+env/
+
+# Variables de entorno (secretos, nunca se suben)
+.env
+
+# Cachés de Python y de pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Índices vectoriales: se generan con python src/indexar_corpus.py o python servicio_rag.py
+vectorstore/
+vectorstore_simulado/
+
+# Sistema operativo y editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Reportes PDF de WATERisLIFE: pesan mucho; se descargan del sitio oficial (ver README)
+data/waterislife_corpus/*.pdf
