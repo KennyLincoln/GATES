@@ -21,6 +21,8 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Cualquier PDF dentro de data/ (por ejemplo, una copia confidencial del Form 990): nunca se sube.
+data/**/*.pdf
 # PDF del corpus: se bloquean todos por defecto (un Form 990 del contador puede traer datos de donantes).
 data/waterislife_corpus/*.pdf
 # Excepción: solo los 3 reportes anuales públicos de https://waterislife.org/impact/#impact-report

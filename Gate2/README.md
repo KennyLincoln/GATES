@@ -99,7 +99,7 @@ python -m pytest tests/test_gate2.py -v
 python autoevaluacion_gate2.py
 ```
 
-Resultado esperado: `81 passed, 2 skipped` si aún no existe `vectorstore/` (las 2 pruebas omitidas necesitan el índice real), y `83 passed` después del paso 3. La autoevaluación termina con `Listo para entregar.`
+Resultado esperado: `95 passed, 2 skipped` si aún no existe `vectorstore/` (las 2 pruebas omitidas necesitan el índice real), y `97 passed` después del paso 3. La autoevaluación termina con `Listo para entregar.`
 
 `tests/test_gate2.py` comprueba los 4 criterios no compensables: el pipeline corre de punta a punta, cada respuesta cita su fuente, los logs no exponen contenido crudo y la supervisión humana funciona de verdad.
 
@@ -115,7 +115,17 @@ python -m pytest -q
 python autoevaluacion_gate2.py
 ```
 
-Aquí `verificar_entorno.py` termina con `Pendiente: definir GEMINI_API_KEY...` (es lo esperado sin clave, no es un error del código). El servicio simulado crea su propio índice en `vectorstore_simulado/`, recorre todo el grafo y termina con `Proceso terminado sin errores.` Esto se probó en un clon nuevo sin `.env` ni índice: `81 passed, 2 skipped` y autoevaluación 86,8.
+Aquí `verificar_entorno.py` termina con `Pendiente: definir GEMINI_API_KEY...` (es lo esperado sin clave, no es un error del código). El servicio simulado crea su propio índice en `vectorstore_simulado/`, recorre todo el grafo y termina con `Proceso terminado sin errores.` Esto se probó en un clon nuevo sin `.env` ni índice: `81 passed, 2 skipped` y autoevaluación 86,8 (antes de agregar `tests/test_robustez.py`; con esas 14 pruebas son `95 passed, 2 skipped`).
+
+## Resiliencia y salida validada
+
+- **Reintentos:** `buscar_contexto()` (`src/recuperacion.py`) llama a `similarity_search` dentro de `con_reintento`, porque convertir la pregunta en vector usa la API de embeddings. `src/clients/reintentos.py` también reconoce los 429 y 5xx que los embeddings de Gemini entregan solo como texto (`429 RESOURCE_EXHAUSTED`, `503 UNAVAILABLE`). Una clave inválida no se reintenta.
+- **Errores registrados:** si algo falla en `ejecutar_consulta()` o `resolver_supervision()` (`src/orquestador_gate2.py`), se escribe un evento `error_capturado` en `logs_sistema.jsonl` con el mismo `trace_id` de la consulta, la etapa, el tipo, la categoría y la acción sugerida, sin la pregunta del usuario. Luego el error se relanza. `servicio_rag.py` lo muestra en una línea (`ERROR (TimeoutError, categoría red): ...`) y termina con código 1.
+- **Salida validada con Pydantic:** la respuesta pública pasa por el modelo `RespuestaServicio` (`trace_id`, `thread_id`, `respuesta`, `fuentes`, `estado`, `prompt_version`, `supervision`, `auditoria` y `pendiente`). Un estado inventado o un campo faltante lanzan `ValidationError`.
+
+```powershell
+python -m pytest tests/test_robustez.py -v   # 14 pruebas, sin API
+```
 
 ## Otros comandos útiles
 
@@ -131,7 +141,7 @@ python src/indexar_corpus.py --desde-cero   # reconstruye el índice completo
 
 Guarda archivos `.md`, `.txt` o `.pdf` en `data/waterislife_corpus/` y vuelve a correr `python src/indexar_corpus.py`: solo se indexa lo nuevo. En los `.md` y `.txt`, agrega una línea `Fuente: https://...` con la página oficial, para que la respuesta pueda citar su url.
 
-**Reportes en PDF.** El repositorio incluye los 3 reportes anuales públicos de WATERisLIFE (`2023-impact-report.pdf`, `WATERisLIFE-Annual-Report-2024.pdf` y `WATERisLIFE-Annual-Report-2025.pdf`), descargados de https://waterislife.org/impact/#impact-report. Su título, url, idioma y año vienen de `data/waterislife_corpus/metadatos_extra.json`. El `.gitignore` bloquea cualquier otro PDF de esa carpeta. Los Form 990 públicos de 2023 y 2024 se pueden descargar desde https://waterislife.org/financials/ y guardar como `WATERisLIFE-Global-2023-990.pdf` y `WATERisLIFE-Global-2024-990.pdf` para indexarlos en tu copia local, pero no se suben. Usa solo versiones públicas: la copia que entrega el contador de un Form 990 puede traer datos confidenciales de donantes.
+**Reportes en PDF.** El repositorio incluye los 3 reportes anuales públicos de WATERisLIFE (`2023-impact-report.pdf`, `WATERisLIFE-Annual-Report-2024.pdf` y `WATERisLIFE-Annual-Report-2025.pdf`), descargados de https://waterislife.org/impact/#impact-report. Su título, url, idioma y año vienen de `data/waterislife_corpus/metadatos_extra.json`. El `.gitignore` bloquea cualquier otro PDF de esa carpeta y de todo `data/`. Los Form 990 públicos de 2023 y 2024 se pueden descargar desde https://waterislife.org/financials/ y guardar como `WATERisLIFE-Global-2023-990.pdf` y `WATERisLIFE-Global-2024-990.pdf` para indexarlos en tu copia local, pero no se suben. Usa solo versiones públicas: la copia que entrega el contador de un Form 990 puede traer datos confidenciales de donantes.
 
 ## Seguridad
 

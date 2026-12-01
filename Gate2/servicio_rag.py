@@ -114,7 +114,17 @@ def main() -> None:
         print("No hay GEMINI_API_KEY en .env: se usa el MODO SIMULADO.")
         simulado = True
     aprobar = True if args.aprobar else (False if args.rechazar else None)
-    ejecutar(" ".join(args.pregunta) or PREGUNTA_ESTANDAR, simulado=simulado, aprobar=aprobar)
+    try:
+        ejecutar(" ".join(args.pregunta) or PREGUNTA_ESTANDAR, simulado=simulado, aprobar=aprobar)
+    except Exception as error:
+        # El detalle técnico ya quedó en logs_sistema.jsonl (evento error_capturado).
+        # Aquí solo se muestra un aviso claro, sin datos sensibles, y se sale con código 1.
+        from logger import clasificar_error
+
+        info = clasificar_error(error)
+        print(f"ERROR ({info['tipo']}, categoría {info['categoria']}): {info['accion_sugerida']}",
+              file=sys.stderr)
+        raise SystemExit(1) from error
 
 
 if __name__ == "__main__":
